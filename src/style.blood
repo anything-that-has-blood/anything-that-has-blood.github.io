@@ -3,7 +3,8 @@ namespace home
 
 pub const PAGE_CSS: str = r#":root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--surface:light-dark(#f4f4f5,#191716);--ink:light-dark(#1a1a1a,#f1efec);--muted:light-dark(#595959,#a6a29c);--line:light-dark(#e2e2e2,#302d2b);--edge:light-dark(#808080,#7d7974);--accent:light-dark(#b8122c,#ff4a5e);--on-accent:light-dark(#fff,#140306);--bloodicons-solid:var(--accent);--slide:600ms cubic-bezier(.32,.72,0,1);--stay:6s;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
+/* Slides wait beside the screen. The body has to cut them off itself: what only the window hides, an iPhone still scrolls to. */
+html{-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:400 16px/24px Figtree,system-ui,sans-serif}
 h1,h2,p,pre,fieldset{margin:0;padding:0}
 img,svg{display:block}

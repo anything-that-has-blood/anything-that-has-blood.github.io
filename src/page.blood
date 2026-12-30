@@ -125,7 +125,7 @@ priv fn anchor(l: Link, class: str) -> str { "<a$class href=\"${l.to}\">${l.text
 priv fn preview(word: str, icons: str) -> str {
     match word {
         "bit" => "<img class=\"shot\" src=\"pictures/temple.jpg\" width=\"1280\" height=\"720\" alt=\"A mech fires a rocket at an alien in wet ruins\">"
-        "design" => "<img class=\"shot\" src=\"pictures/editor.jpg\" width=\"1776\" height=\"1055\" alt=\"The editor with two phone screens of a ferry app\">"
+        "design" => "<img class=\"shot\" src=\"pictures/editor.jpg\" width=\"1776\" height=\"1055\" alt=\"The editor with the start page of a travel website, its headline selected\">"
         "draw" => "<img class=\"shot framed\" src=\"pictures/together.jpg\" width=\"1776\" height=\"1061\" alt=\"Maya, Tom and Claude draw a plan of an allotment on one board\">"
         "line" => "<pre class=\"shot framed code\"><span>${HANDLER.replace(" <i>fails</i>", "\n    <i>fails</i>")}</span></pre>"
         _ => "<div class=\"shot framed icons\">$icons</div>"
@@ -144,7 +144,7 @@ priv fn shown(word: str, icons: str) -> str {
             out.push("</div>")
             out
         }
-        "design" => "<img src=\"pictures/editor.jpg\" width=\"1776\" height=\"1055\" loading=\"lazy\" alt=\"The editor with two phone screens of a ferry app\">"
+        "design" => "<img src=\"pictures/editor.jpg\" width=\"1776\" height=\"1055\" loading=\"lazy\" alt=\"The editor with the start page of a travel website, its headline selected\">"
         "draw" => "<img class=\"framed\" src=\"pictures/together.jpg\" width=\"1776\" height=\"1061\" loading=\"lazy\" alt=\"Maya, Tom and Claude draw a plan of an allotment on one board\">"
         "line" => "<pre class=\"framed code\" tabindex=\"0\" aria-label=\"A handler and its test\">$HANDLER\n\n$HANDLER_TEST</pre>"
         _ => "<div class=\"framed icons\">$icons</div>"
