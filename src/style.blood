@@ -30,6 +30,8 @@ h1{max-width:720px;margin-block:56px;font-size:24px;line-height:36px;font-weight
 .words input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
 .words label:has(:checked){color:var(--accent)}
 .words label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:-4px;border-radius:12px}
+.cut,.roll{display:contents}
+.phone{display:none!important}
 .stage{display:flex;flex-direction:column;gap:12px}
 .bars{display:flex;align-items:center;gap:8px;height:44px}
 .bars label{flex:1;display:flex;align-items:center;height:44px;cursor:pointer}
@@ -113,8 +115,53 @@ section{gap:24px;padding-block:32px 48px}
 .view .icons{grid-template-columns:repeat(6,32px);gap:20px}.view .icons svg{width:32px;height:32px}
 .copy{height:44px}
 }
+/* Phones, upright and sideways. The words are one line that slides sideways, and a slide has all of its project, so the
+   sections below are not shown. The places of the words, --x0 to --x5, are measured; these are those of Figtree. */
+@media(max-width:600px),(max-width:1000px) and (max-height:500px){
+.phone{display:flex!important}
+section{display:none}
+header{padding-top:16px}
+.pick{--x:var(--x0,0em);display:block;margin-block:16px 32px}
+.pick:has(#p-design:checked){--x:var(--x1,-1.484em)}.pick:has(#p-draw:checked){--x:var(--x2,-4.656em)}.pick:has(#p-line:checked){--x:var(--x3,-7.188em)}.pick:has(#p-icons:checked){--x:var(--x4,-9em)}.pick.wrap{--x:var(--x5,-11.594em)}
+.words{display:flex;height:72px;margin-right:-20px;padding:0;font-size:min(64px,16.4vw);line-height:72px}
+.stem{position:static;flex:none;width:auto;transform:none}
+.cut{display:block;flex:1;overflow-x:clip}
+.roll{display:flex;gap:.3125em;width:max-content;transform:translateX(var(--x));transition:transform var(--slide);will-change:transform}
+.words label{height:72px}
+.wrap .again{color:var(--accent)}
+.pick.snap :is(.roll,label){transition:none}
+.stage{gap:0}
+.views{touch-action:pan-y}
+.view{gap:16px}
+.view p{font-size:16px;line-height:24px}
+.view .shot{height:252px;aspect-ratio:auto}
+.view .code{padding:16px;font-size:12px;line-height:24px}
+.view .icons{grid-template-columns:repeat(6,32px);gap:32px 20px}.view .icons svg{width:32px;height:32px}
+.v-bit .shot,.v-bit .main:not(.phone){display:none}
+.tiles{display:grid!important;grid-template-columns:1fr 1fr;gap:8px 12px;height:252px}
+.tiles a{font-size:14px;line-height:20px;font-weight:600}
+.tiles img{width:100%;height:94px;margin-bottom:4px;object-fit:cover;border-radius:8px;background:var(--surface)}
+.view .btn{padding:0 16px}
+.cmd{padding:12px 12px 12px 16px}
+.cmd code{display:block;font-size:13px;line-height:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cmd:has([role=alert]:not(:empty)) code{white-space:normal}
+.copy{height:44px}
+}
+@media(max-width:600px){header nav{display:none}}
+@media(min-width:600.02px) and (max-width:1000px) and (max-height:500px){
+header{padding-top:8px}
+.pick{position:relative;margin-top:8px}
+.words,.bars{position:absolute;left:0;width:calc(50% - 12px);margin:0;z-index:1}
+.words{top:0;font-size:min(64px,7.4vw)}
+.bars{top:72px}
+.view{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;gap:12px 24px}
+.view :is(.shot,.tiles){grid-column:2;grid-row:1/4}
+.view p{grid-column:1;padding-top:116px}
+.acts{grid-column:1}
+.view .cmd{grid-column:1/3}
+}
 /* Keyboard choices and reduced motion change at once. */
-.pick.keys :is(.stem,.view,label){transition:none}
+.pick.keys :is(.stem,.roll,.view,label){transition:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}"#
 
 /// Runs the carousel, and copies the text beside a button. Without scripts, the words still switch the projects.
@@ -127,15 +174,47 @@ calm.onchange=run;run()
 // The bar is the clock: when it is full, the next project comes.
 pick.addEventListener('animationend',e=>{
   if(e.animationName!=='stay')return
-  pick.classList.remove('keys')
-  all[(all.findIndex(i=>i.checked)+1)%all.length].checked=true
+  step(1)
 })
+// After the last word the line goes on to the first one again, and then jumps back to its start, which looks the same.
+let last=0,jump
+const moved=()=>{
+  const now=all.findIndex(i=>i.checked),wrap=last===all.length-1&&now===0
+  clearTimeout(jump);last=now
+  pick.classList.toggle('wrap',wrap)
+  if(wrap)jump=setTimeout(()=>{
+    pick.classList.add('snap');pick.classList.remove('wrap')
+    pick.offsetWidth
+    pick.classList.remove('snap')
+  },650)
+}
+const step=by=>{
+  pick.classList.remove('keys')
+  all[(all.findIndex(i=>i.checked)+by+all.length)%all.length].checked=true
+  moved()
+}
+pick.addEventListener('change',moved)
+moved()
+// Where each word begins, in em, so that it stays right at every size and with every typeface.
+const roll=pick.querySelector('.roll'),measure=()=>{
+  if(!roll.offsetWidth)return
+  const size=parseFloat(getComputedStyle(roll).fontSize),words=[...roll.children]
+  for(let i=0;i<=all.length;i++)pick.style.setProperty('--x'+i,(words[0].offsetLeft-words[i].offsetLeft)/size+'em')
+}
+document.fonts.ready.then(measure);addEventListener('resize',measure)
 hold.onclick=()=>{
   stopped=!stopped;held()
   hold.setAttribute('aria-pressed',stopped)
 }
 // It waits while somebody points at a project or uses the keyboard in it, and while nobody sees it.
 const stage=pick.querySelector('.views')
+let from=null
+stage.addEventListener('pointerdown',e=>{from=e.pointerType==='touch'?e.clientX:null})
+stage.addEventListener('pointercancel',()=>{from=null})
+stage.addEventListener('pointerup',e=>{
+  if(from!==null&&Math.abs(e.clientX-from)>48)step(e.clientX<from?1:-1)
+  from=null
+})
 let over=false
 const look=()=>{busy=over||pick.contains(document.activeElement)&&document.activeElement!==hold&&document.activeElement.matches(':focus-visible');held()}
 stage.addEventListener('pointerenter',e=>{over=e.pointerType==='mouse';look()})
@@ -149,6 +228,8 @@ for(const b of document.querySelectorAll('.copy')){
   const box=b.parentElement,said=box.querySelector('[role=alert]')
   b.hidden=false
   b.onclick=async()=>{
+    // Who copies from a slide is reading it, so it stays.
+    if(pick.contains(b)&&!stopped&&!hold.hidden)hold.click()
     b.disabled=true;said.textContent=''
     try{
       await navigator.clipboard.writeText(box.querySelector('code').textContent)
