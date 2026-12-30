@@ -1,10 +1,10 @@
 /// The style of the page.
 namespace home
 
-pub const PAGE_CSS: str = r#":root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--surface:light-dark(#f4f4f5,#191716);--ink:light-dark(#1a1a1a,#f1efec);--muted:light-dark(#595959,#a6a29c);--line:light-dark(#e2e2e2,#302d2b);--edge:light-dark(#808080,#7d7974);--accent:light-dark(#b8122c,#ff4a5e);--on-accent:light-dark(#fff,#140306);--bloodicons-solid:var(--accent);--slide:320ms cubic-bezier(.22,1,.36,1);--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+pub const PAGE_CSS: str = r#":root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--surface:light-dark(#f4f4f5,#191716);--ink:light-dark(#1a1a1a,#f1efec);--muted:light-dark(#595959,#a6a29c);--line:light-dark(#e2e2e2,#302d2b);--edge:light-dark(#808080,#7d7974);--accent:light-dark(#b8122c,#ff4a5e);--on-accent:light-dark(#fff,#140306);--bloodicons-solid:var(--accent);--slide:600ms cubic-bezier(.32,.72,0,1);--stay:6s;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/24px Figtree,system-ui,sans-serif}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:400 16px/24px Figtree,system-ui,sans-serif}
 h1,h2,p,pre,fieldset{margin:0;padding:0}
 img,svg{display:block}
 a{color:inherit;text-decoration:none}
@@ -19,19 +19,34 @@ nav{display:flex;gap:24px;line-height:44px}
 .name svg{fill:var(--accent)}
 h1{max-width:720px;margin-block:56px;font-size:24px;line-height:36px;font-weight:500;text-wrap:pretty}
 
-/* The selector. "blood" slides to the word that is chosen. All previews lie in one place, so nothing else moves. */
+/* The carousel. "blood" slides to the word that is shown, and the previews slide sideways with it. They all lie in one
+   place, so nothing below moves. The bar of the project that is shown fills up, and at its end the next one comes. */
 .pick{--row:96px;--slot:216px;--n:0;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin-block:56px 80px}
 .pick:has(#p-design:checked){--n:1}.pick:has(#p-draw:checked){--n:2}.pick:has(#p-line:checked){--n:3}.pick:has(#p-icons:checked){--n:4}
 .words{position:relative;border:0;padding-left:var(--slot);font-size:88px;line-height:var(--row);font-weight:700;letter-spacing:-.03em}
 .stem{position:absolute;left:0;top:0;width:var(--slot);text-align:right;transform:translateY(calc(var(--n)*var(--row)));transition:transform var(--slide);will-change:transform}
-.words label{display:block;width:fit-content;height:var(--row);color:var(--edge);cursor:pointer;transition:color 200ms ease-out}
+.words label{display:block;width:fit-content;height:var(--row);color:var(--edge);cursor:pointer;transition:color 300ms ease-out}
 .words label:hover{color:var(--ink)}
 .words input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
 .words label:has(:checked){color:var(--accent)}
 .words label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:-4px;border-radius:12px}
+.stage{display:flex;flex-direction:column;gap:12px}
+.bars{display:flex;align-items:center;gap:8px;height:44px}
+.bars label{flex:1;display:flex;align-items:center;height:44px;cursor:pointer}
+.bars i{flex:1;height:4px;border-radius:2px;overflow:hidden;background:var(--line);transition:background-color 150ms ease-out}
+.bars label:hover i{background:var(--edge)}
+.bars i::before{content:"";display:block;height:100%;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%}
+.pick:has(#p-bit:checked) .b-bit i::before,.pick:has(#p-design:checked) .b-design i::before,.pick:has(#p-draw:checked) .b-draw i::before,.pick:has(#p-line:checked) .b-line i::before,.pick:has(#p-icons:checked) .b-icons i::before{transform:none;animation:var(--fill,none)}
+.pick.auto{--fill:stay var(--stay) linear both}
+.pick:is(.held,.away) .bars i::before{animation-play-state:paused!important}
+@keyframes stay{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hold{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-right:-14px;padding:0;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer}
+.hold[hidden]{display:none}
+.hold svg{grid-area:1/1;fill:currentColor;transition:opacity 150ms ease-out}
+.hold .go,.hold[aria-pressed=true] .stop{opacity:0}.hold[aria-pressed=true] .go{opacity:1}
 .views{display:grid}
-.view{grid-area:1/1;display:flex;flex-direction:column;gap:20px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity 160ms ease-out,transform 160ms ease-out,visibility 0s 160ms}
-.pick:has(#p-bit:checked) .v-bit,.pick:has(#p-design:checked) .v-design,.pick:has(#p-draw:checked) .v-draw,.pick:has(#p-line:checked) .v-line,.pick:has(#p-icons:checked) .v-icons{opacity:1;visibility:visible;transform:none;transition:opacity 260ms ease-out 60ms,transform var(--slide),visibility 0s}
+.view{grid-area:1/1;display:flex;flex-direction:column;gap:20px;opacity:0;visibility:hidden;transform:translateX(calc(clamp(-1,var(--i) - var(--n),1)*64px));transition:opacity 200ms ease-out,transform var(--slide),visibility 0s 600ms}
+.pick:has(#p-bit:checked) .v-bit,.pick:has(#p-design:checked) .v-design,.pick:has(#p-draw:checked) .v-draw,.pick:has(#p-line:checked) .v-line,.pick:has(#p-icons:checked) .v-icons{opacity:1;visibility:visible;transition:opacity 400ms ease-out 100ms,transform var(--slide),visibility 0s}
 .view p{font-size:18px;line-height:28px}
 .shot{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top;border-radius:8px;background:var(--surface)}
 .framed{border:1px solid var(--line);background:none}
@@ -99,11 +114,38 @@ section{gap:24px;padding-block:32px 48px}
 .copy{height:44px}
 }
 /* Keyboard choices and reduced motion change at once. */
-.pick:has(input:focus-visible) :is(.stem,.view,label){transition:none}
+.pick.keys :is(.stem,.view,label){transition:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}"#
 
-/// Copies the text beside a button. Without scripts, the buttons stay hidden and everything else works.
-pub const PAGE_JS: str = r#"for(const b of document.querySelectorAll('.copy')){
+/// Runs the carousel, and copies the text beside a button. Without scripts, the words still switch the projects.
+pub const PAGE_JS: str = r#"const pick=document.querySelector('.pick'),hold=pick.querySelector('.hold'),all=[...pick.querySelectorAll('input')]
+const calm=matchMedia('(prefers-reduced-motion:reduce)')
+let stopped=false,busy=false
+const held=()=>pick.classList.toggle('held',stopped||busy)
+const run=()=>{pick.classList.toggle('auto',!calm.matches);hold.hidden=calm.matches}
+calm.onchange=run;run()
+// The bar is the clock: when it is full, the next project comes.
+pick.addEventListener('animationend',e=>{
+  if(e.animationName!=='stay')return
+  pick.classList.remove('keys')
+  all[(all.findIndex(i=>i.checked)+1)%all.length].checked=true
+})
+hold.onclick=()=>{
+  stopped=!stopped;held()
+  hold.setAttribute('aria-pressed',stopped)
+}
+// It waits while somebody points at a project or uses the keyboard in it, and while nobody sees it.
+const stage=pick.querySelector('.views')
+let over=false
+const look=()=>{busy=over||pick.contains(document.activeElement)&&document.activeElement!==hold&&document.activeElement.matches(':focus-visible');held()}
+stage.addEventListener('pointerenter',e=>{over=e.pointerType==='mouse';look()})
+stage.addEventListener('pointerleave',()=>{over=false;look()})
+pick.addEventListener('focusin',look)
+pick.addEventListener('focusout',()=>setTimeout(look))
+pick.addEventListener('keydown',()=>pick.classList.add('keys'))
+pick.addEventListener('pointerdown',()=>pick.classList.remove('keys'))
+new IntersectionObserver(([e])=>pick.classList.toggle('away',!e.isIntersecting)).observe(pick)
+for(const b of document.querySelectorAll('.copy')){
   const box=b.parentElement,said=box.querySelector('[role=alert]')
   b.hidden=false
   b.onclick=async()=>{

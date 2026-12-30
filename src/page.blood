@@ -10,6 +10,8 @@ pub fn icon_names() -> Vec<str> { ["bell", "calendar", "coffee", "rocket", "lock
 priv const DROP: str = "M3 0h2v2H3zM2 2h4v2H2zM1 4h6v1H1zM0 5h8v2H0zM0 7h1v1H0zM2 7h6v1H2zM0 8h2v1H0zM3 8h5v1H3zM1 9h6v1H1z"
 pub const FAVICON: str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-1 0 10 10\" shape-rendering=\"crispEdges\"><path fill=\"#e0233c\" d=\"$DROP\"/></svg>\n"
 
+priv const HOLD_ICONS: str = "<svg class=\"stop\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M4 2h3v12H4zM9 2h3v12H9z\"/></svg><svg class=\"go\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M4 2l10 6-10 6z\"/></svg>"
+
 priv const HANDLER: str = r#"<i>priv fn</i> handle(req: bl.Req) -&gt; bl.Resp <i>fails</i> { bl.Fail } {
     <i>let</i> name = req.query("name") ?? "world"
     bl.Resp.text(200, "Hello, ${name}!")
@@ -168,11 +170,14 @@ pub fn page_html(icons: str) -> str {
         let first = if p.word == "bit" { " checked" } else { "" }
         out.push("<label><input type=\"radio\" name=\"project\" id=\"p-${p.word}\" autocomplete=\"off\" aria-label=\"blood${p.word}\"$first>${p.word}</label>\n")
     }
-    out.push("</fieldset>\n<div class=\"views\">\n")
-    for p in all {
-        out.push("<div class=\"view v-${p.word}\">${preview(p.word, icons)}<p>${p.lead}</p><div class=\"acts\">${anchor(p.main, " class=\"btn main\"")}${anchor(p.second, " class=\"btn\"")}</div></div>\n")
+    out.push("</fieldset>\n<div class=\"stage\"><div class=\"bars\">")
+    for p in all { out.push("<label class=\"b-${p.word}\" for=\"p-${p.word}\" aria-hidden=\"true\"><i></i></label>") }
+    out.push("<button class=\"hold\" type=\"button\" aria-pressed=\"false\" aria-label=\"Pause the slides\" hidden>$HOLD_ICONS</button></div>\n<div class=\"views\">\n")
+    for i in 0..all.len() {
+        let p = all[i].clone()
+        out.push("<div class=\"view v-${p.word}\" style=\"--i:$i\">${preview(p.word, icons)}<p>${p.lead}</p><div class=\"acts\">${anchor(p.main, " class=\"btn main\"")}${anchor(p.second, " class=\"btn\"")}</div></div>\n")
     }
-    out.push("</div></div>\n")
+    out.push("</div></div></div>\n")
     for p in all {
         out.push("<section id=\"${p.word}\"><div class=\"about\"><h2>blood${p.word}</h2>")
         for text in p.about { out.push("<p>$text</p>") }
