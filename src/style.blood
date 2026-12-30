@@ -1,0 +1,120 @@
+/// The style of the page.
+namespace home
+
+pub const PAGE_CSS: str = r#":root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--surface:light-dark(#f4f4f5,#191716);--ink:light-dark(#1a1a1a,#f1efec);--muted:light-dark(#595959,#a6a29c);--line:light-dark(#e2e2e2,#302d2b);--edge:light-dark(#808080,#7d7974);--accent:light-dark(#b8122c,#ff4a5e);--on-accent:light-dark(#fff,#140306);--bloodicons-solid:var(--accent);--slide:320ms cubic-bezier(.22,1,.36,1);--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/24px Figtree,system-ui,sans-serif}
+h1,h2,p,pre,fieldset{margin:0;padding:0}
+img,svg{display:block}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}
+.unseen{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.in{width:min(1200px,100% - 40px);margin-inline:auto}
+header,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 24px}
+header{padding-top:24px}
+nav{display:flex;gap:24px;line-height:44px}
+.name{display:flex;align-items:center;gap:12px;font-weight:600}
+.name svg{fill:var(--accent)}
+h1{max-width:720px;margin-block:56px;font-size:24px;line-height:36px;font-weight:500;text-wrap:pretty}
+
+/* The selector. "blood" slides to the word that is chosen. All previews lie in one place, so nothing else moves. */
+.pick{--row:96px;--slot:216px;--n:0;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin-block:56px 80px}
+.pick:has(#p-design:checked){--n:1}.pick:has(#p-draw:checked){--n:2}.pick:has(#p-line:checked){--n:3}.pick:has(#p-icons:checked){--n:4}
+.words{position:relative;border:0;padding-left:var(--slot);font-size:88px;line-height:var(--row);font-weight:700;letter-spacing:-.03em}
+.stem{position:absolute;left:0;top:0;width:var(--slot);text-align:right;transform:translateY(calc(var(--n)*var(--row)));transition:transform var(--slide);will-change:transform}
+.words label{display:block;width:fit-content;height:var(--row);color:var(--edge);cursor:pointer;transition:color 200ms ease-out}
+.words label:hover{color:var(--ink)}
+.words input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.words label:has(:checked){color:var(--accent)}
+.words label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:-4px;border-radius:12px}
+.views{display:grid}
+.view{grid-area:1/1;display:flex;flex-direction:column;gap:20px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity 160ms ease-out,transform 160ms ease-out,visibility 0s 160ms}
+.pick:has(#p-bit:checked) .v-bit,.pick:has(#p-design:checked) .v-design,.pick:has(#p-draw:checked) .v-draw,.pick:has(#p-line:checked) .v-line,.pick:has(#p-icons:checked) .v-icons{opacity:1;visibility:visible;transform:none;transition:opacity 260ms ease-out 60ms,transform var(--slide),visibility 0s}
+.view p{font-size:18px;line-height:28px}
+.shot{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top;border-radius:8px;background:var(--surface)}
+.framed{border:1px solid var(--line);background:none}
+.view .code{display:flex;flex-direction:column;justify-content:center;padding:32px;overflow:auto}
+.view .icons{display:grid;grid-template-columns:repeat(6,40px);place-content:center;gap:32px}
+.view .icons svg{width:40px;height:40px}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:flex;align-items:center;height:44px;padding:0 20px;border:1px solid var(--edge);border-radius:8px;font-weight:600;transition:background-color 150ms ease-out}
+.btn:hover{text-decoration:none;background:var(--surface)}
+.btn.main{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+.btn.main:hover{background:color-mix(in srgb,var(--accent) 88%,var(--ink))}
+.btn:focus-visible,.copy:focus-visible{outline-offset:2px;border-radius:8px}
+
+/* One section for each project. */
+section{display:grid;grid-template-columns:280px minmax(0,1fr);gap:32px;padding-block:48px 80px;border-top:1px solid var(--line)}
+.about{display:flex;flex-direction:column;gap:16px;color:var(--muted)}
+h2{font-size:32px;line-height:40px;font-weight:700;color:var(--ink)}
+.links{display:flex;flex-direction:column;align-items:flex-start;font-weight:600;line-height:32px;color:var(--accent)}
+.shown{display:flex;flex-direction:column;gap:16px}
+.shown>img{width:100%;height:auto;border-radius:8px}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.game{display:flex;flex-direction:column;gap:8px;color:var(--muted)}
+.game:hover{text-decoration:none}
+.game b{font-weight:600;color:var(--ink)}
+.game:hover b{text-decoration:underline;text-underline-offset:4px}
+.game img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:var(--surface)}
+.game.big{grid-area:span 2/span 2}
+.game.big img{flex:1;aspect-ratio:auto;height:0;min-height:0}
+.code{font:400 15px/26px var(--mono);white-space:pre;border-radius:8px}
+.shown .code{padding:32px;overflow:auto}
+.code i{font-style:normal;color:var(--accent)}
+.shown .icons{display:grid;grid-template-columns:repeat(9,48px);justify-content:space-between;gap:48px 0;padding:48px 36px;border-radius:8px}
+.shown .icons svg{width:48px;height:48px}
+.cmd{display:flex;align-items:center;gap:16px;padding:16px 16px 16px 20px;border-radius:8px;background:var(--surface)}
+.cmd div{flex:1}
+.cmd span{display:block;font-size:14px;line-height:20px;color:var(--muted)}
+.cmd code{font:400 14px/24px var(--mono);overflow-wrap:anywhere}
+.cmd [role=alert]{color:var(--accent)}
+.cmd [role=alert]:empty{display:none}
+.copy{flex:none;display:grid;place-items:center;width:76px;height:36px;padding:0;border:1px solid var(--edge);border-radius:8px;background:none;color:inherit;font:600 14px/20px Figtree,system-ui,sans-serif;cursor:pointer}
+.copy:hover{background:var(--bg)}
+.copy:disabled{cursor:default}
+.copy[hidden]{display:none}
+.copy b{grid-area:1/1;font-weight:inherit;transition:opacity 150ms ease-out}
+.copy b+b,.copy.ok b{opacity:0}
+.copy.ok b+b{opacity:1}
+footer{padding-block:24px 48px;border-top:1px solid var(--line);color:var(--muted)}
+footer nav{color:var(--ink)}
+
+@media(max-width:1160px){
+.pick{--row:76px;--slot:172px}.words{font-size:70px}
+section{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:860px){
+h1{margin-block:32px;font-size:20px;line-height:28px}
+.pick{--row:56px;--slot:138px;grid-template-columns:minmax(0,1fr);margin-block:32px 48px}.words{font-size:56px}
+section{gap:24px;padding-block:32px 48px}
+.links{line-height:44px}
+.games{grid-template-columns:repeat(2,minmax(0,1fr))}
+.game.big,.game:last-child{grid-area:auto/span 2}
+.game.big img{flex:none;height:auto;aspect-ratio:16/10}
+.shown .code,.view .code{padding:16px;font-size:13px;line-height:24px}
+.shown .icons{grid-template-columns:repeat(6,40px);gap:24px 0;padding:24px 16px}.shown .icons svg{width:40px;height:40px}
+.view .icons{grid-template-columns:repeat(6,32px);gap:20px}.view .icons svg{width:32px;height:32px}
+.copy{height:44px}
+}
+/* Keyboard choices and reduced motion change at once. */
+.pick:has(input:focus-visible) :is(.stem,.view,label){transition:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}"#
+
+/// Copies the text beside a button. Without scripts, the buttons stay hidden and everything else works.
+pub const PAGE_JS: str = r#"for(const b of document.querySelectorAll('.copy')){
+  const box=b.parentElement,said=box.querySelector('[role=alert]')
+  b.hidden=false
+  b.onclick=async()=>{
+    b.disabled=true;said.textContent=''
+    try{
+      await navigator.clipboard.writeText(box.querySelector('code').textContent)
+      b.classList.add('ok');b.setAttribute('aria-label','Copied')
+      setTimeout(()=>{b.classList.remove('ok');b.removeAttribute('aria-label');b.disabled=false},1600)
+    }catch{
+      said.textContent='The browser blocked copying. Select the text and copy it.'
+      b.disabled=false
+    }
+  }
+}"#

@@ -1,0 +1,8 @@
+/// The home page of the organization anything-that-has-blood.
+Package {
+    name: "home"
+    version: "1.0.0"
+    caps: [.Fs, .Stdio]
+    entry: "home.main"
+    src: "src"
+}

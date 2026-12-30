@@ -1,0 +1,209 @@
+/// The home page: a selector for the projects, then one section for each.
+namespace home
+
+pub const SITE: str = "https://anything-that-has-blood.github.io"
+pub const GITHUB: str = "https://github.com/anything-that-has-blood"
+
+/// The files in assets/icons, in the order in which the page shows them.
+pub fn icon_names() -> Vec<str> { ["bell", "calendar", "coffee", "rocket", "lock", "house", "camera", "shopping-bag", "key", "sprout", "image", "shield-check", "pizza", "flame", "user", "lightbulb", "folder", "send"] }
+
+priv const DROP: str = "M3 0h2v2H3zM2 2h4v2H2zM1 4h6v1H1zM0 5h8v2H0zM0 7h1v1H0zM2 7h6v1H2zM0 8h2v1H0zM3 8h5v1H3zM1 9h6v1H1z"
+pub const FAVICON: str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-1 0 10 10\" shape-rendering=\"crispEdges\"><path fill=\"#e0233c\" d=\"$DROP\"/></svg>\n"
+
+priv const HANDLER: str = r#"<i>priv fn</i> handle(req: bl.Req) -&gt; bl.Resp <i>fails</i> { bl.Fail } {
+    <i>let</i> name = req.query("name") ?? "world"
+    bl.Resp.text(200, "Hello, ${name}!")
+}"#
+
+priv const HANDLER_TEST: str = r#"<i>test</i> "greets by name" {
+    <i>provide</i> { bl.Log.Off, App } {
+        <i>let</i> resp = bl.Web.respond(bl.Req.get("/?name=Ada"))
+        <i>assert</i> resp.status == 200
+        <i>assert</i> resp.body == "Hello, Ada!"
+    }
+}"#
+
+pub struct Link { text: str, to: str }
+
+pub struct Game { name: str, picture: str, about: str, alt: str }
+
+pub struct Project {
+    /// The part of the name after "blood".
+    word: str
+    /// What it is, beside the selector.
+    lead: str
+    /// The two buttons beside the selector.
+    main: Link
+    second: Link
+    /// The paragraphs of its section.
+    about: Vec<str>
+    links: Vec<Link>
+    /// What the line to copy is for, and the line.
+    label: str
+    command: str
+}
+
+priv fn link(text: str, to: str) -> Link { Link { text: text.clone(), to: to.clone() } }
+
+pub fn projects() -> Vec<Project> {
+    [
+        Project {
+            word: "bit"
+            lead: "A 2D and 3D game engine for AI agents. The agent writes the game, plays it, looks at the picture and repairs it."
+            main: link("Play Forgotten Temple", "/bloodbit/temple/")
+            second: link("Website", "/bloodbit/")
+            about: ["There is no editor, only code, text and pictures. The same game runs natively and in the browser. These games open here and need no download."]
+            links: [link("All examples", "/bloodbit/examples/"), link("Documentation", "/bloodbit/docs/"), link("Source", "$GITHUB/bloodbit")]
+            label: "Ask an agent"
+            command: "Set up bloodbit from github.com/anything-that-has-blood/bloodbit and make a game with me."
+        },
+        Project {
+            word: "design"
+            lead: "A design tool where you and any AI model work on the same canvas. What an agent draws has the same layers that you draw."
+            main: link("Draw without an account", "https://designyard.app/try")
+            second: link("Website", "/blooddesign/")
+            about: ["A design tool where you and any AI model work on the same canvas. What an agent draws has the same layers that you draw.", "Exports HTML, React, PNG, PDF and PowerPoint. Imports Figma files."]
+            links: [link("Draw without an account", "https://designyard.app/try"), link("Documentation", "/blooddesign/docs/"), link("Source", "$GITHUB/blooddesign")]
+            label: "Install on macOS or Linux"
+            command: "curl -fsSL $GITHUB/blooddesign/releases/latest/download/install.sh | sh"
+        },
+        Project {
+            word: "draw"
+            lead: "A whiteboard for hand-drawn sketches and diagrams, where people and AI agents draw on the same board."
+            main: link("Open a board", "https://blooddraw.fly.dev/")
+            second: link("Source", "$GITHUB/blooddraw")
+            about: ["A whiteboard for hand-drawn sketches and diagrams. Share a link, and up to 30 people and agents draw on one board, without accounts.", "Drawings stay in your browser until you share them, and it works offline."]
+            links: [link("Open a board", "https://blooddraw.fly.dev/"), link("Source", "$GITHUB/blooddraw")]
+            label: "Connect Claude Code"
+            command: "claude mcp add --transport http --scope user blooddraw https://blooddraw.fly.dev/mcp"
+        },
+        Project {
+            word: "line"
+            lead: "A small web framework. A handler takes a request and returns a response, and tests call the app without a server."
+            main: link("Get started", "/bloodline/start")
+            second: link("Website", "/bloodline/")
+            about: ["A small web framework. A handler takes a request and returns a response, or fails with a type. Tests call the app directly, without a server.", "blooddesign runs on it."]
+            links: [link("Get started", "/bloodline/start"), link("Documentation", "/bloodline/overview"), link("Source", "$GITHUB/bloodline")]
+            label: "Ask an agent"
+            command: "Read github.com/anything-that-has-blood/bloodline and build a web app with it."
+        },
+        Project {
+            word: "icons"
+            lead: "638 line icons for the web, with a solid part that can have its own colour and move. React components and plain SVG."
+            main: link("Browse the icons", "/bloodicons/")
+            second: link("Source", "$GITHUB/bloodicons")
+            about: ["638 line icons for the web, as React components and plain SVG. The solid part can have its own colour, and in 251 icons it moves.", "blooddesign uses them."]
+            links: [link("Browse the icons", "/bloodicons/"), link("Source", "$GITHUB/bloodicons")]
+            label: "Use in React"
+            command: "<Trash2 size={20} solid=\"crimson\" motion=\"hover\" />"
+        },
+    ]
+}
+
+priv fn game(name: str, picture: str, about: str, alt: str) -> Game {
+    Game { name: name.clone(), picture: picture.clone(), about: about.clone(), alt: alt.clone() }
+}
+
+priv fn games() -> Vec<Game> {
+    [
+        game("mayor", "mayor", "Build a city, then let a meteor break it", "A meteor hits the towers of a city by a river"),
+        game("breach", "breach", "Shoot the house down", "A brick house full of holes"),
+        game("tarn", "tarn", "Dig, build, survive the night", "A land of blocks with red trees"),
+        game("Forgotten Temple", "temple", "Fight aliens", "A mech fires a rocket at an alien in wet ruins"),
+        game("underbough", "underbough", "Caves below a tree", "A small figure of pixels above a cave"),
+        game("stroll", "stroll", "10,000 leaves, one lantern", "A walker with a lantern in falling leaves"),
+    ]
+}
+
+priv fn escape(text: str) -> str { text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;") }
+
+priv fn anchor(l: Link, class: str) -> str { "<a$class href=\"${l.to}\">${l.text}</a>" }
+
+/// The picture of a project in the selector.
+priv fn preview(word: str, icons: str) -> str {
+    match word {
+        "bit" => "<img class=\"shot\" src=\"pictures/temple.jpg\" width=\"1280\" height=\"720\" alt=\"A mech fires a rocket at an alien in wet ruins\">"
+        "design" => "<img class=\"shot\" src=\"pictures/editor.jpg\" width=\"1776\" height=\"1055\" alt=\"The editor with two phone screens of a ferry app\">"
+        "draw" => "<img class=\"shot framed\" src=\"pictures/together.jpg\" width=\"1776\" height=\"1061\" alt=\"Maya, Tom and Claude draw a plan of an allotment on one board\">"
+        "line" => "<pre class=\"shot framed code\"><span>${HANDLER.replace(" <i>fails</i>", "\n    <i>fails</i>")}</span></pre>"
+        _ => "<div class=\"shot framed icons\">$icons</div>"
+    }
+}
+
+/// What a project shows in its section.
+priv fn shown(word: str, icons: str) -> str {
+    match word {
+        "bit" => {
+            let out = "<div class=\"games\">"
+            for g in games() {
+                let size = if g.name == "mayor" { "game big" } else { "game" }
+                out.push("<a class=\"$size\" href=\"/bloodbit/${g.picture}/\"><img src=\"pictures/${g.picture}.jpg\" width=\"1280\" height=\"720\" loading=\"lazy\" alt=\"${g.alt}\"><span><b>${g.name}</b> ${g.about}</span></a>\n")
+            }
+            out.push("</div>")
+            out
+        }
+        "design" => "<img src=\"pictures/editor.jpg\" width=\"1776\" height=\"1055\" loading=\"lazy\" alt=\"The editor with two phone screens of a ferry app\">"
+        "draw" => "<img class=\"framed\" src=\"pictures/together.jpg\" width=\"1776\" height=\"1061\" loading=\"lazy\" alt=\"Maya, Tom and Claude draw a plan of an allotment on one board\">"
+        "line" => "<pre class=\"framed code\" tabindex=\"0\" aria-label=\"A handler and its test\">$HANDLER\n\n$HANDLER_TEST</pre>"
+        _ => "<div class=\"framed icons\">$icons</div>"
+    }
+}
+
+priv fn head(title: str, about: str) -> str {
+    let out = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>$title</title>\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"description\" content=\"$about\">\n"
+    out.push("<meta property=\"og:title\" content=\"$title\"><meta property=\"og:description\" content=\"$about\"><meta property=\"og:image\" content=\"$SITE/pictures/temple.jpg\"><meta name=\"twitter:card\" content=\"summary_large_image\">\n")
+    out.push("<link rel=\"icon\" href=\"/favicon.svg\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin><link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono&amp;display=swap\">\n<style>\n$PAGE_CSS\n</style></head>\n<body>\n")
+    out.push("<header class=\"in\"><a class=\"name\" href=\"/\"><svg width=\"16\" height=\"20\" viewBox=\"0 0 8 10\" shape-rendering=\"crispEdges\" aria-hidden=\"true\"><path d=\"$DROP\"/></svg>anything that has blood</a>${nav()}</header>\n")
+    out
+}
+
+priv fn nav() -> str { "<nav><a href=\"https://blood-lang.org\">Blood language</a><a href=\"$GITHUB\">GitHub</a></nav>" }
+
+pub fn page_html(icons: str) -> str {
+    let all = projects()
+    let out = head("Anything that has blood", "Open-source projects written in Blood: a game engine, a design tool, a whiteboard, a web framework and an icon set.")
+    out.push("<main class=\"in\">\n<h1 class=\"unseen\">Anything that has blood</h1>\n")
+    out.push("<div class=\"pick\"><fieldset class=\"words\" aria-label=\"Projects\"><span class=\"stem\" aria-hidden=\"true\">blood</span>\n")
+    for p in all {
+        let first = if p.word == "bit" { " checked" } else { "" }
+        out.push("<label><input type=\"radio\" name=\"project\" id=\"p-${p.word}\" autocomplete=\"off\" aria-label=\"blood${p.word}\"$first>${p.word}</label>\n")
+    }
+    out.push("</fieldset>\n<div class=\"views\">\n")
+    for p in all {
+        out.push("<div class=\"view v-${p.word}\">${preview(p.word, icons)}<p>${p.lead}</p><div class=\"acts\">${anchor(p.main, " class=\"btn main\"")}${anchor(p.second, " class=\"btn\"")}</div></div>\n")
+    }
+    out.push("</div></div>\n")
+    for p in all {
+        out.push("<section id=\"${p.word}\"><div class=\"about\"><h2>blood${p.word}</h2>")
+        for text in p.about { out.push("<p>$text</p>") }
+        out.push("<div class=\"links\">")
+        for l in p.links { out.push(anchor(l, "")) }
+        out.push("</div></div>\n<div class=\"shown\">${shown(p.word, icons)}\n")
+        out.push("<div class=\"cmd\"><div><span>${p.label}</span><code>${escape(p.command)}</code><span role=\"alert\"></span></div><button class=\"copy\" type=\"button\" hidden><b>Copy</b><b aria-hidden=\"true\">Copied</b></button></div></div></section>\n")
+    }
+    out.push("</main>\n<footer class=\"in\"><p>MIT licence</p>${nav()}</footer>\n<script>\n$PAGE_JS\n</script>\n</body></html>\n")
+    out
+}
+
+/// GitHub shows this for an address that does not exist.
+pub fn missing_html() -> str {
+    let out = head("Page not found", "This page does not exist.")
+    out.push("<main class=\"in\"><h1>This page does not exist. Go to one of the projects instead.</h1><div class=\"links\" style=\"margin-bottom:80px\"><a href=\"/\">Home page</a>")
+    for p in projects() { out.push(anchor(Link { text: "blood${p.word}", to: p.links[0].to.clone() }, "")) }
+    out.push("</div></main>\n</body></html>\n")
+    out
+}
+
+test "every project has one choice, one preview and one section" {
+    let html = page_html("")
+    for p in projects() {
+        assert html.split("id=\"p-${p.word}\"").len() == 2
+        assert html.split("class=\"view v-${p.word}\"").len() == 2
+        assert html.split("<section id=\"${p.word}\"").len() == 2
+        assert PAGE_CSS.contains("#p-${p.word}:checked) .v-${p.word}")
+    }
+}
+
+test "commands are escaped" {
+    assert page_html("").contains("&lt;Trash2 size={20} solid=&quot;crimson&quot; motion=&quot;hover&quot; /&gt;")
+}
