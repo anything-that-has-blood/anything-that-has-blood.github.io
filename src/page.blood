@@ -151,22 +151,6 @@ priv fn shown(word: str, icons: str) -> str {
     }
 }
 
-/// Four games, in place of the one picture, for phones.
-priv fn tiles() -> str {
-    let out = "<div class=\"tiles phone\">"
-    for g in games() {
-        if g.picture == "underbough" || g.picture == "stroll" { continue }
-        out.push("<a href=\"/bloodbit/${g.picture}/\"><img src=\"pictures/${g.picture}.jpg\" width=\"1280\" height=\"720\" loading=\"lazy\" alt=\"${g.alt}\">${g.name}</a>")
-    }
-    out.push("</div>")
-    out
-}
-
-/// The line to copy, with its button.
-priv fn copy_line(p: Project, class: str) -> str {
-    "<div class=\"cmd$class\"><div><span>${p.label}</span><code>${escape(p.command)}</code><span role=\"alert\"></span></div><button class=\"copy\" type=\"button\" hidden><b>Copy</b><b aria-hidden=\"true\">Copied</b></button></div>"
-}
-
 priv fn head(title: str, about: str) -> str {
     let out = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>$title</title>\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"description\" content=\"$about\">\n"
     out.push("<meta property=\"og:title\" content=\"$title\"><meta property=\"og:description\" content=\"$about\"><meta property=\"og:image\" content=\"$SITE/pictures/temple.jpg\"><meta name=\"twitter:card\" content=\"summary_large_image\">\n")
@@ -192,10 +176,7 @@ pub fn page_html(icons: str) -> str {
     out.push("<button class=\"hold\" type=\"button\" aria-pressed=\"false\" aria-label=\"Pause the slides\" hidden>$HOLD_ICONS</button></div>\n<div class=\"views\">\n")
     for i in 0..all.len() {
         let p = all[i].clone()
-        // The four games are links themselves, so the button beside them leads to all of them.
-        let games = if p.word == "bit" { tiles() } else { "" }
-        let more = if p.word == "bit" { anchor(p.links[0], " class=\"btn main phone\"") } else { "" }
-        out.push("<div class=\"view v-${p.word}\" style=\"--i:$i\">${preview(p.word, icons)}$games<p>${p.lead}</p><div class=\"acts\">$more${anchor(p.main, " class=\"btn main\"")}${anchor(p.second, " class=\"btn\"")}</div>${copy_line(p, " phone")}</div>\n")
+        out.push("<div class=\"view v-${p.word}\" style=\"--i:$i\">${preview(p.word, icons)}<p>${p.lead}</p><div class=\"acts\">${anchor(p.main, " class=\"btn main\"")}${anchor(p.second, " class=\"btn\"")}</div></div>\n")
     }
     out.push("</div></div></div>\n")
     for p in all {
@@ -204,7 +185,7 @@ pub fn page_html(icons: str) -> str {
         out.push("<div class=\"links\">")
         for l in p.links { out.push(anchor(l, "")) }
         out.push("</div></div>\n<div class=\"shown\">${shown(p.word, icons)}\n")
-        out.push("${copy_line(p, "")}</div></section>\n")
+        out.push("<div class=\"cmd\"><div><span>${p.label}</span><code>${escape(p.command)}</code><span role=\"alert\"></span></div><button class=\"copy\" type=\"button\" hidden><b>Copy</b><b aria-hidden=\"true\">Copied</b></button></div></div></section>\n")
     }
     out.push("</main>\n<footer class=\"in\"><p>MIT licence</p>${nav()}</footer>\n<script>\n$PAGE_JS\n</script>\n</body></html>\n")
     out
