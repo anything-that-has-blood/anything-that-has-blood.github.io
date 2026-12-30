@@ -81,10 +81,10 @@ pub fn projects() -> Vec<Project> {
         },
         Project {
             word: "line"
-            lead: "A small web framework. A handler takes a request and returns a response, and tests call the app without a server."
+            lead: "A web framework for Blood: typed errors, composable middleware, derived TypeScript clients and durable jobs."
             main: link("Get started", "/bloodline/start")
             second: link("Website", "/bloodline/")
-            about: ["A small web framework. A handler takes a request and returns a response, or fails with a type. Tests call the app directly, without a server.", "blooddesign runs on it."]
+            about: ["A web framework for Blood. Handlers run on an event loop or a worker pool, and declare their errors in the signature. Each error maps to a status code and a JSON body.", "Annotated services derive routing, request decoding and TanStack Query hooks. Packages add an ORM, migrations, OpenID Connect login, transactional jobs and OpenTelemetry, on PostgreSQL or SQLite.", "blooddesign runs on it."]
             links: [link("Get started", "/bloodline/start"), link("Documentation", "/bloodline/overview"), link("Source", "$GITHUB/bloodline")]
             label: "Ask an agent"
             command: "Read github.com/anything-that-has-blood/bloodline and build a web app with it."
