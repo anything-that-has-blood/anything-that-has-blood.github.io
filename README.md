@@ -5,7 +5,7 @@ The home page of [anything-that-has-blood](https://github.com/anything-that-has-
 A static page, written by a [Blood](https://blood-lang.org) program.
 
 ```sh
-sh scripts/build.sh    # writes out/pages, needs Blood 0.0.26
+sh scripts/build.sh    # writes out/pages, needs Blood 0.0.28
 blood test
 ```
 
