@@ -23,7 +23,7 @@ h1{max-width:720px;margin-block:56px;font-size:24px;line-height:36px;font-weight
 /* The carousel. "blood" slides to the word that is shown, and the previews slide sideways with it. They all lie in one
    place, so nothing below moves. The bar of the project that is shown fills up, and at its end the next one comes. */
 .pick{--row:96px;--slot:216px;--n:0;display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin-block:56px 80px}
-.pick:has(#p-design:checked){--n:1}.pick:has(#p-draw:checked){--n:2}.pick:has(#p-line:checked){--n:3}.pick:has(#p-icons:checked){--n:4}
+.pick:has(#p-design:checked){--n:1}.pick:has(#p-draw:checked){--n:2}.pick:has(#p-line:checked){--n:3}.pick:has(#p-rush:checked){--n:4}.pick:has(#p-icons:checked){--n:5}
 .words{position:relative;border:0;padding-left:var(--slot);font-size:88px;line-height:var(--row);font-weight:700;letter-spacing:-.03em}
 .stem{position:absolute;left:0;top:0;width:var(--slot);text-align:right;transform:translateY(calc(var(--n)*var(--row)));transition:transform var(--slide);will-change:transform}
 .words label{display:block;width:fit-content;height:var(--row);color:var(--edge);cursor:pointer;transition:color 300ms ease-out}
@@ -39,7 +39,7 @@ h1{max-width:720px;margin-block:56px;font-size:24px;line-height:36px;font-weight
 .bars i{flex:1;height:4px;border-radius:2px;overflow:hidden;background:var(--line);transition:background-color 150ms ease-out}
 .bars label:hover i{background:var(--edge)}
 .bars i::before{content:"";display:block;height:100%;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%}
-.pick:has(#p-bit:checked) .b-bit i::before,.pick:has(#p-design:checked) .b-design i::before,.pick:has(#p-draw:checked) .b-draw i::before,.pick:has(#p-line:checked) .b-line i::before,.pick:has(#p-icons:checked) .b-icons i::before{transform:none;animation:var(--fill,none)}
+.pick:has(#p-bit:checked) .b-bit i::before,.pick:has(#p-design:checked) .b-design i::before,.pick:has(#p-draw:checked) .b-draw i::before,.pick:has(#p-line:checked) .b-line i::before,.pick:has(#p-rush:checked) .b-rush i::before,.pick:has(#p-icons:checked) .b-icons i::before{transform:none;animation:var(--fill,none)}
 .pick.auto{--fill:stay var(--stay) linear both}
 .pick:is(.held,.away) .bars i::before{animation-play-state:paused!important}
 @keyframes stay{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -49,7 +49,7 @@ h1{max-width:720px;margin-block:56px;font-size:24px;line-height:36px;font-weight
 .hold .go,.hold[aria-pressed=true] .stop{opacity:0}.hold[aria-pressed=true] .go{opacity:1}
 .views{display:grid}
 .view{grid-area:1/1;display:flex;flex-direction:column;gap:20px;opacity:0;visibility:hidden;transform:translateX(calc(clamp(-1,var(--i) - var(--n),1)*64px));transition:opacity 200ms ease-out,transform var(--slide),visibility 0s 600ms}
-.pick:has(#p-bit:checked) .v-bit,.pick:has(#p-design:checked) .v-design,.pick:has(#p-draw:checked) .v-draw,.pick:has(#p-line:checked) .v-line,.pick:has(#p-icons:checked) .v-icons{opacity:1;visibility:visible;transition:opacity 400ms ease-out 100ms,transform var(--slide),visibility 0s}
+.pick:has(#p-bit:checked) .v-bit,.pick:has(#p-design:checked) .v-design,.pick:has(#p-draw:checked) .v-draw,.pick:has(#p-line:checked) .v-line,.pick:has(#p-rush:checked) .v-rush,.pick:has(#p-icons:checked) .v-icons{opacity:1;visibility:visible;transition:opacity 400ms ease-out 100ms,transform var(--slide),visibility 0s}
 .view p{font-size:18px;line-height:28px}
 .shot{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:top;border-radius:8px;background:var(--surface)}
 .framed{border:1px solid var(--line);background:none}
@@ -116,12 +116,12 @@ section{gap:24px;padding-block:32px 48px}
 .view .icons{grid-template-columns:repeat(6,32px);gap:20px}.view .icons svg{width:32px;height:32px}
 .copy{height:44px}
 }
-/* Phones, upright and sideways. The words are one line that slides sideways. The places of the words, --x0 to --x5, are measured; these are those of Figtree. */
+/* Phones, upright and sideways. The words are one line that slides sideways. The places of the words, --x0 to --x6, are measured; these are those of Figtree. */
 @media(max-width:600px),(max-width:1000px) and (max-height:500px){
 .phone{display:flex!important}
 header{padding-top:16px}
 .pick{--x:var(--x0,0em);display:block;margin-block:16px 32px}
-.pick:has(#p-design:checked){--x:var(--x1,-1.484em)}.pick:has(#p-draw:checked){--x:var(--x2,-4.656em)}.pick:has(#p-line:checked){--x:var(--x3,-7.188em)}.pick:has(#p-icons:checked){--x:var(--x4,-9em)}.pick.wrap{--x:var(--x5,-11.594em)}
+.pick:has(#p-design:checked){--x:var(--x1,-1.484em)}.pick:has(#p-draw:checked){--x:var(--x2,-4.656em)}.pick:has(#p-line:checked){--x:var(--x3,-7.188em)}.pick:has(#p-rush:checked){--x:var(--x4,-9em)}.pick:has(#p-icons:checked){--x:var(--x5,-11.188em)}.pick.wrap{--x:var(--x6,-13.766em)}
 .words{display:flex;height:72px;margin-right:-20px;padding:0;font-size:min(64px,16.4vw);line-height:72px}
 .stem{cursor:pointer;position:static;flex:none;width:auto;transform:none}
 .cut{display:block;flex:1;overflow-x:clip}
